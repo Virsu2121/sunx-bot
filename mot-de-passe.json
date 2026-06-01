@@ -1,0 +1,12 @@
+{
+  "users": [
+    {
+      "identifiant": "sunx",
+      "motdepasse": "Sur!@56"
+    },
+    {
+      "identifiant": "jsp",
+      "motdepasse": "123"
+    }
+  ]
+}

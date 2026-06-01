@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SunX — Bannière Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--surface:#111118;--surface2:#1a1a26;--border:rgba(255,255,255,0.07);--accent:#7c6dfa;--accent2:#fa6d8f;--text:#f0eeff;--muted:#6b6880;--success:#4dffa0;--danger:#ff5c5c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh}
+.app{display:grid;grid-template-columns:360px 1fr;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.s-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.8rem}
+.s-logo{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.back-btn{width:32px;height:32px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .2s;text-decoration:none;font-size:1rem;flex-shrink:0}
+.back-btn:hover{border-color:var(--accent);color:var(--accent)}
+.s-section{padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+.s-title{font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem;display:flex;align-items:center;gap:.4rem}
+.s-title::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+/* TEMPLATES */
+.tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.tpl-item{border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:all .15s;aspect-ratio:5/2}
+.tpl-item:hover{border-color:rgba(124,109,250,.4);transform:scale(1.03)}
+.tpl-item.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(124,109,250,.25)}
+.tpl-item canvas{width:100%;height:100%;display:block}
+
+/* FORM */
+.fg{margin-bottom:.8rem}
+.fg label{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.fg input[type=text],.fg select,.fg textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.6rem .85rem;color:var(--text);font-family:'Syne',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s}
+.fg input[type=text]:focus,.fg select:focus{border-color:var(--accent)}
+.fg select option{background:var(--surface2)}
+.color-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.cp label{display:block;font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.cp input[type=color]{width:100%;height:34px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;padding:2px 4px}
+.rv{display:flex;justify-content:space-between;margin-bottom:.3rem}
+.rv label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rv span{font-size:.72rem;color:var(--accent);font-weight:700}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--surface2);border:none;padding:0;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer}
+
+/* EFFECTS */
+.fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.fx-btn{padding:.45rem .6rem;background:var(--surface2);border:1px solid var(--border);border-radius:7px;cursor:pointer;font-size:.72rem;font-weight:600;color:var(--muted);transition:all .15s;text-align:center}
+.fx-btn:hover{border-color:rgba(124,109,250,.3);color:var(--text)}
+.fx-btn.on{border-color:var(--accent);background:rgba(124,109,250,.1);color:var(--accent)}
+
+/* FONT OPTIONS */
+.font-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.font-opt{padding:.4rem .3rem;background:var(--surface2);border:1px solid var(--border);border-radius:7px;cursor:pointer;text-align:center;font-size:.82rem;transition:all .15s}
+.font-opt:hover{border-color:rgba(124,109,250,.3)}
+.font-opt.sel{border-color:var(--accent);background:rgba(124,109,250,.1)}
+
+/* BOTTOM ACTIONS */
+.s-actions{padding:1.2rem 1.5rem;margin-top:auto;display:flex;flex-direction:column;gap:.6rem}
+.btn-apply{padding:.9rem;background:linear-gradient(135deg,var(--success),#00cc6a);border:none;border-radius:10px;color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(77,255,160,.3);display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-apply:hover{opacity:.9;transform:translateY(-1px)}
+.btn-apply:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-png{padding:.8rem;background:linear-gradient(135deg,var(--accent),#9b8aff);border:none;border-radius:10px;color:white;font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:all .2s;box-shadow:0 4px 15px rgba(124,109,250,.3)}
+.btn-png:hover{opacity:.9;transform:translateY(-1px)}
+.btn-gif{padding:.75rem;background:linear-gradient(135deg,var(--accent2),#ff9a9e);border:none;border-radius:10px;color:white;font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;transition:all .2s}
+.btn-gif:hover{opacity:.9;transform:translateY(-1px)}
+
+/* MAIN */
+.main{padding:2rem;overflow-y:auto;display:flex;flex-direction:column;gap:1.8rem}
+.section-lbl{font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+.section-lbl::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--success)}
+
+/* CANVAS */
+.canvas-wrap{border-radius:12px;overflow:hidden;border:1px solid var(--border);box-shadow:0 16px 48px rgba(0,0,0,.5);position:relative;max-width:660px}
+#main-canvas{display:block;width:100%;cursor:default}
+#main-canvas.crop-mode{cursor:crosshair}
+
+/* CROP OVERLAY */
+.crop-overlay{position:absolute;inset:0;pointer-events:none;display:none}
+.crop-overlay.show{display:block}
+.crop-box{position:absolute;border:2px solid white;box-shadow:0 0 0 9999px rgba(0,0,0,.5);border-radius:2px}
+
+/* CROP CONTROLS */
+.crop-bar{display:flex;align-items:center;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
+.btn-sm{padding:.45rem 1rem;border-radius:8px;font-family:'Syne',sans-serif;font-weight:600;font-size:.78rem;cursor:pointer;border:none;transition:all .15s}
+.btn-crop-start{background:rgba(124,109,250,.15);border:1px solid rgba(124,109,250,.3);color:var(--accent)}
+.btn-crop-start:hover{background:rgba(124,109,250,.25)}
+.btn-crop-confirm{background:var(--success);color:#000;display:none}
+.btn-crop-confirm:hover{opacity:.85}
+.btn-crop-cancel{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.25);color:var(--danger);display:none}
+
+/* IMAGE UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:1.2rem;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(124,109,250,.04)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-zone p{font-size:.8rem;color:var(--muted)}.upload-zone strong{color:var(--accent)}
+
+/* DISCORD MOCK */
+.discord-mock{background:#232428;border-radius:12px;overflow:hidden;width:300px;box-shadow:0 10px 32px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.05);flex-shrink:0}
+.mock-banner{height:80px;overflow:hidden}
+#mock-canvas{width:100%;height:80px;display:block}
+.mock-body{padding:0 .9rem .9rem;position:relative}
+.mock-av{width:64px;height:64px;border-radius:50%;border:4px solid #232428;background:linear-gradient(135deg,var(--accent),var(--accent2));margin-top:-32px;margin-bottom:.4rem;font-size:1.6rem;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.mock-av img{width:100%;height:100%;object-fit:cover;display:none}
+.mock-av img.show{display:block}
+.mock-name{font-weight:800;font-size:.95rem;color:#fff}
+.mock-tag{font-size:.72rem;color:#b5bac1}
+.mock-badge{margin-top:.3rem;display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .5rem;background:rgba(88,101,242,.2);border-radius:4px;font-size:.68rem;font-weight:700;color:#7289da}
+
+/* STATUS ROW */
+.status-row{display:flex;align-items:center;gap:.5rem;padding:.6rem .9rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:.78rem}
+.s-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.s-dot.online{background:var(--success);box-shadow:0 0 6px var(--success)}
+.s-dot.error{background:var(--danger)}
+
+/* PROGRESS */
+.progress{width:100%;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;display:none;margin-top:.5rem}
+.progress.show{display:block}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;width:0;transition:width .1s}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;padding:.9rem 1.3rem;border-radius:10px;font-weight:700;font-size:.85rem;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.16,1,.3,1);box-shadow:0 16px 32px rgba(0,0,0,.4);max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:#0d2e1a;border:1px solid rgba(77,255,160,.3);color:var(--success)}
+.toast.err{background:#2e0d0d;border:1px solid rgba(255,92,92,.3);color:var(--danger)}
+.toast.info{background:var(--surface);border:1px solid rgba(124,109,250,.3);color:#b8b0ff}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="s-header">
+    <a class="back-btn" href="panel-admin.html">←</a>
+    <div>
+      <div class="s-logo">Bannière Studio</div>
+      <div style="font-size:.65rem;color:var(--muted)">600×240 · Discord Bot Banner</div>
+    </div>
+  </div>
+
+  <!-- TEMPLATES -->
+  <div class="s-section">
+    <div class="s-title">Templates</div>
+    <div class="tpl-grid" id="tpl-grid"></div>
+  </div>
+
+  <!-- COULEURS -->
+  <div class="s-section">
+    <div class="s-title">Couleurs</div>
+    <div class="color-row">
+      <div class="cp"><label>Couleur 1</label><input type="color" id="c1" value="#7c6dfa" oninput="render()"/></div>
+      <div class="cp"><label>Couleur 2</label><input type="color" id="c2" value="#fa6d8f" oninput="render()"/></div>
+    </div>
+    <div class="color-row" style="margin-top:.5rem">
+      <div class="cp"><label>Fond</label><input type="color" id="c3" value="#0a0a0f" oninput="render()"/></div>
+      <div class="cp"><label>Texte</label><input type="color" id="ctxt" value="#ffffff" oninput="render()"/></div>
+    </div>
+  </div>
+
+  <!-- TEXTE -->
+  <div class="s-section">
+    <div class="s-title">Texte</div>
+    <div class="fg"><label>Titre</label><input type="text" id="t1" value="SunX Tickets" oninput="render()"/></div>
+    <div class="fg"><label>Sous-titre</label><input type="text" id="t2" value="Support · 24/7" oninput="render()"/></div>
+    <div class="s-title" style="margin-top:.3rem">Police</div>
+    <div class="font-grid">
+      <div class="font-opt sel" style="font-family:'Bebas Neue'" data-f="Bebas Neue" onclick="pickFont(this)">Bebas</div>
+      <div class="font-opt" style="font-family:'Syne',sans-serif;font-weight:800" data-f="Syne" onclick="pickFont(this)">Syne</div>
+      <div class="font-opt" style="font-family:serif" data-f="Georgia" onclick="pickFont(this)">Serif</div>
+      <div class="font-opt" style="font-family:monospace;font-size:.7rem" data-f="monospace" onclick="pickFont(this)">Mono</div>
+    </div>
+    <div class="fg" style="margin-top:.6rem">
+      <div class="rv"><label>Taille</label><span id="fs-v">52</span></div>
+      <input type="range" id="fs" min="20" max="88" value="52" oninput="document.getElementById('fs-v').textContent=this.value;render()"/>
+    </div>
+  </div>
+
+  <!-- EFFETS -->
+  <div class="s-section">
+    <div class="s-title">Effets animés</div>
+    <div class="fx-grid">
+      <div class="fx-btn on" data-fx="particles" onclick="toggleFx(this)">✦ Particules</div>
+      <div class="fx-btn" data-fx="waves" onclick="toggleFx(this)">〜 Vagues</div>
+      <div class="fx-btn" data-fx="grid" onclick="toggleFx(this)">⊞ Grille</div>
+      <div class="fx-btn" data-fx="glow" onclick="toggleFx(this)">◎ Glow</div>
+      <div class="fx-btn" data-fx="scanlines" onclick="toggleFx(this)">≡ Scan</div>
+      <div class="fx-btn" data-fx="noise" onclick="toggleFx(this)">░ Bruit</div>
+    </div>
+    <div class="fg" style="margin-top:.6rem">
+      <div class="rv"><label>Vitesse</label><span id="sp-v">3</span></div>
+      <input type="range" id="sp" min="1" max="10" value="3" oninput="document.getElementById('sp-v').textContent=this.value"/>
+    </div>
+  </div>
+
+  <!-- IMAGE DE FOND -->
+  <div class="s-section">
+    <div class="s-title">Image de fond</div>
+    <div class="upload-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropBg(event)">
+      <input type="file" accept="image/*" onchange="fileBg(event)"/>
+      <p><strong>Clique</strong> ou glisse une image</p>
+    </div>
+    <div class="fg" style="margin-top:.5rem"><label>Ou URL</label><input type="text" id="bg-url" placeholder="https://..." oninput="urlBg(this.value)"/></div>
+    <div class="fg">
+      <div class="rv"><label>Opacité image</label><span id="bgo-v">50</span>%</div>
+      <input type="range" id="bgo" min="0" max="100" value="50" oninput="document.getElementById('bgo-v').textContent=this.value;render()"/>
+    </div>
+    <button class="btn-sm btn-crop-start" id="btn-crop-start" onclick="startCrop()" style="width:100%;margin-top:.3rem">✂️ Recadrer l'image</button>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="s-actions">
+    <div class="status-row" id="api-status">
+      <div class="s-dot" id="api-dot"></div>
+      <span id="api-msg">Vérification du bot...</span>
+    </div>
+    <button class="btn-apply" id="btn-apply" onclick="applyToDiscord()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg>
+      Appliquer sur Discord
+    </button>
+    <div class="progress" id="prog"><div class="progress-fill" id="prog-fill"></div></div>
+    <button class="btn-png" onclick="exportPNG()">⬇ Télécharger PNG</button>
+    <button class="btn-gif" onclick="exportGIF()">⚡ Exporter GIF animé</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LIVE CANVAS -->
+  <div>
+    <div class="section-lbl">Bannière live — 600×240px</div>
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="main-canvas" width="600" height="240"></canvas>
+    </div>
+    <!-- CROP CONTROLS -->
+    <div class="crop-bar" id="crop-bar" style="display:none">
+      <span style="font-size:.78rem;color:var(--muted)">✂️ Mode recadrage actif — Clique-glisse pour sélectionner</span>
+      <button class="btn-sm btn-crop-confirm" id="btn-crop-ok" onclick="confirmCrop()">✓ Confirmer</button>
+      <button class="btn-sm btn-crop-cancel" id="btn-crop-cancel" onclick="cancelCrop()">✕ Annuler</button>
+    </div>
+    <!-- AVATAR QUICK -->
+    <div style="display:flex;align-items:center;gap:1rem;margin-top:.8rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.8rem 1rem;">
+      <div id="av-zone" style="width:52px;height:52px;border-radius:50%;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.4rem;position:relative;overflow:hidden;flex-shrink:0;transition:border-color .2s" onclick="document.getElementById('av-file').click()" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+        🤖<img id="av-img" src="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:none"/>
+        <input type="file" id="av-file" accept="image/*,.gif" style="display:none" onchange="loadAvatar(event)"/>
+      </div>
+      <div>
+        <p style="font-size:.82rem;font-weight:700">Avatar du bot <span style="font-size:.7rem;color:var(--muted);font-weight:400">(PNG, JPG, GIF animé)</span></p>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:.1rem">Clique pour choisir · Appliqué avec la bannière</p>
+      </div>
+      <button class="btn-sm" style="margin-left:auto;background:rgba(124,109,250,.1);border:1px solid rgba(124,109,250,.25);color:var(--accent)" onclick="applyAvatarOnly()">Appliquer avatar</button>
+    </div>
+  </div>
+
+  <!-- DISCORD PROFILE MOCK -->
+  <div>
+    <div class="section-lbl">Prévisualisation profil Discord</div>
+    <div style="display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap;">
+      <div class="discord-mock">
+        <div class="mock-banner"><canvas id="mock-canvas" width="300" height="80"></canvas></div>
+        <div class="mock-body">
+          <div class="mock-av" id="mock-av">🤖<img id="mock-av-img" src="" alt=""/></div>
+          <div class="mock-name" id="mock-name">SunX Tickets</div>
+          <div class="mock-tag">sunxtickets · <span style="color:#5865F2">BOT</span></div>
+          <div class="mock-badge">🤖 Application</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:200px;font-size:.78rem;color:var(--muted);line-height:1.7;">
+        <p style="color:var(--text);font-weight:700;margin-bottom:.4rem">Comment ça marche :</p>
+        <p>1. Crée ta bannière avec les outils à gauche</p>
+        <p>2. Upload un avatar si tu veux en changer</p>
+        <p>3. Clique <strong style="color:var(--success)">Appliquer sur Discord</strong></p>
+        <p>4. Le bot se met à jour en quelques secondes ✅</p>
+        <br>
+        <p style="color:#ffc832">⚠️ La bannière s'affiche publiquement seulement si le bot est dans 100+ serveurs.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:3000';
+const W=600, H=240;
+let frame=0, animId=null;
+let bgImg=null, bgCropped=null;
+let selTpl='gradient', selFont='Bebas Neue';
+let fx={particles:true,waves:false,grid:false,glow:false,scanlines:false,noise:false};
+let pts=[], avatarData=null;
+let botOnline=false;
+
+// CROP STATE
+let cropMode=false, cropping=false;
+let cropStart={x:0,y:0}, cropEnd={x:0,y:0}, cropRect=null;
+
+const cv=document.getElementById('main-canvas');
+const ctx=cv.getContext('2d');
+const mc=document.getElementById('mock-canvas');
+const mctx=mc.getContext('2d');
+
+// ===== TEMPLATES =====
+const TPLS=[
+  {id:'gradient',name:'Dégradé',draw:(c,w,h,f)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,gc('c1'));g.addColorStop(.5,gc('c3'));g.addColorStop(1,gc('c2'));c.fillStyle=g;c.fillRect(0,0,w,h)}},
+  {id:'neon',name:'Néon',draw:(c,w,h,f)=>{c.fillStyle='#050510';c.fillRect(0,0,w,h);[[.2,.5,'c1'],[.8,.5,'c2']].forEach(([px,py,col])=>{const g=c.createRadialGradient(px*w,py*h,0,px*w,py*h,w*.45);g.addColorStop(0,gc(col)+'77');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,w,h)})}},
+  {id:'dark',name:'Dark',draw:(c,w,h,f)=>{c.fillStyle='#060609';c.fillRect(0,0,w,h);const g=c.createRadialGradient(w*.5,h*.5,0,w*.5,h*.5,w*.55);g.addColorStop(0,gc('c1')+'55');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,w,h)}},
+  {id:'diagonal',name:'Diagonal',draw:(c,w,h,f)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,gc('c1'));g.addColorStop(1,gc('c2'));c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle=gc('c3');[.3,.6].forEach(x=>{c.globalAlpha=.35;c.beginPath();c.moveTo(x*w,0);c.lineTo((x+.15)*w,0);c.lineTo((x+.15+.5)*w,h);c.lineTo((x+.5)*w,h);c.closePath();c.fill()});c.globalAlpha=1}},
+  {id:'mesh',name:'Mesh',draw:(c,w,h,f)=>{c.fillStyle=gc('c3');c.fillRect(0,0,w,h);[[.1,.2,'c1'],[.9,.8,'c2'],[.5,.5,'c1'],[.2,.9,'c2']].forEach(([px,py,col])=>{const g=c.createRadialGradient(px*w,py*h,0,px*w,py*h,w*.5);g.addColorStop(0,gc(col)+'88');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,w,h)})}},
+  {id:'stripes',name:'Rayures',draw:(c,w,h,f)=>{c.fillStyle=gc('c3');c.fillRect(0,0,w,h);for(let i=-h;i<w+h;i+=50){c.fillStyle=gc('c1')+'25';c.beginPath();c.moveTo(i,0);c.lineTo(i+25,0);c.lineTo(i+25+h,h);c.lineTo(i+h,h);c.closePath();c.fill()}}},
+];
+
+// Init template buttons
+const tg=document.getElementById('tpl-grid');
+TPLS.forEach(t=>{
+  const d=document.createElement('div');
+  d.className='tpl-item'+(t.id===selTpl?' sel':'');
+  d.dataset.id=t.id;
+  const tc=document.createElement('canvas');tc.width=150;tc.height=60;
+  d.appendChild(tc);
+  d.onclick=()=>{selTpl=t.id;document.querySelectorAll('.tpl-item').forEach(x=>x.classList.remove('sel'));d.classList.add('sel')};
+  tg.appendChild(d);
+});
+
+function gc(id){return document.getElementById(id).value}
+function gv(id){return document.getElementById(id).value}
+
+// Init particles
+function initPts(){pts=[];for(let i=0;i<55;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7,r:Math.random()*2+.5,a:Math.random()*Math.PI*2})}
+initPts();
+
+// ===== RENDER =====
+function render(){
+  frame+=parseFloat(gv('sp'))*.04;
+  const t=TPLS.find(x=>x.id===selTpl)||TPLS[0];
+  t.draw(ctx,W,H,frame);
+  // Update tpl previews
+  TPLS.forEach(tp=>{const btn=document.querySelector(`.tpl-item[data-id="${tp.id}"]`);if(!btn)return;const tc=btn.querySelector('canvas').getContext('2d');tp.draw(tc,150,60,frame)});
+
+  // BG image (cropped or original)
+  const src=bgCropped||bgImg;
+  if(src){const op=parseInt(gv('bgo'))/100;ctx.globalAlpha=op;ctx.drawImage(src,0,0,W,H);ctx.globalAlpha=1}
+
+  // FX
+  if(fx.grid){ctx.globalAlpha=.2;ctx.strokeStyle=gc('c1');ctx.lineWidth=.5;for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.globalAlpha=1}
+  if(fx.waves){for(let w=0;w<3;w++){ctx.beginPath();ctx.strokeStyle=w%2?gc('c2'):gc('c1');ctx.lineWidth=1.5;ctx.globalAlpha=.55;for(let x=0;x<=W;x+=3){const y=H*.5+Math.sin((x/70)+frame+w*.9)*18+Math.cos((x/45)+frame*.6)*9;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}ctx.globalAlpha=1}
+  if(fx.particles){pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;p.a+=.025;ctx.globalAlpha=.35+Math.sin(p.a)*.25;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=Math.random()>.5?gc('c1'):gc('c2');ctx.fill()});ctx.globalAlpha=1}
+  if(fx.scanlines){ctx.globalAlpha=.12;ctx.fillStyle='#000';for(let y=0;y<H;y+=3)ctx.fillRect(0,y,W,1);ctx.globalAlpha=1}
+  if(fx.noise){ctx.globalAlpha=.06;for(let i=0;i<1200;i++){ctx.fillStyle=Math.random()>.5?'#fff':'#000';ctx.fillRect(Math.random()*W,Math.random()*H,1,1)}ctx.globalAlpha=1}
+  if(fx.glow){const gx=W*.5+Math.sin(frame*.25)*W*.12,gy=H*.5+Math.cos(frame*.18)*H*.15;const g=ctx.createRadialGradient(gx,gy,0,gx,gy,W*.38);g.addColorStop(0,gc('c1')+'55');g.addColorStop(1,'transparent');ctx.globalAlpha=.7;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+
+  // TEXT
+  const fs=parseInt(gv('fs'));
+  ctx.shadowColor=gc('c1');ctx.shadowBlur=18;
+  ctx.fillStyle=gc('ctxt');
+  ctx.font=`bold ${fs}px '${selFont}',sans-serif`;
+  ctx.textBaseline='middle';
+  const tx=W*.06, ty=gv('t2')?H*.41:H*.5;
+  ctx.fillText(gv('t1'),tx,ty+Math.sin(frame*.4)*.6);
+  ctx.shadowBlur=0;
+  if(gv('t2')){ctx.font=`600 ${Math.round(fs*.3)}px 'Syne',sans-serif`;ctx.fillStyle=gc('ctxt')+'aa';ctx.fillText(gv('t2'),tx,ty+fs*.58)}
+
+  // Update mock
+  mctx.drawImage(cv,0,0,300,80);
+  document.getElementById('mock-name').textContent=gv('t1')||'Bot';
+
+  // Draw crop overlay
+  if(cropMode&&cropRect){
+    const scaleX=cv.offsetWidth/W, scaleY=cv.offsetHeight/H;
+    // darken outside
+    ctx.fillStyle='rgba(0,0,0,0.5)';
+    ctx.fillRect(0,0,W,cropRect.y);
+    ctx.fillRect(0,cropRect.y+cropRect.h,W,H-cropRect.y-cropRect.h);
+    ctx.fillRect(0,cropRect.y,cropRect.x,cropRect.h);
+    ctx.fillRect(cropRect.x+cropRect.w,cropRect.y,W-cropRect.x-cropRect.w,cropRect.h);
+    ctx.strokeStyle='white';ctx.lineWidth=2;ctx.setLineDash([5,3]);
+    ctx.strokeRect(cropRect.x,cropRect.y,cropRect.w,cropRect.h);
+    ctx.setLineDash([]);
+  }
+}
+
+function loop(){animId=requestAnimationFrame(loop);render()}
+loop();
+
+// ===== FONT =====
+function pickFont(el){selFont=el.dataset.f;document.querySelectorAll('.font-opt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel')}
+
+// ===== FX =====
+function toggleFx(el){const f=el.dataset.fx;fx[f]=!fx[f];el.classList.toggle('on',fx[f])}
+
+// ===== BG IMAGE =====
+function fileBg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>loadBgSrc(ev.target.result);r.readAsDataURL(f)}
+function dropBg(e){e.preventDefault();e.currentTarget.classList.remove('drag');const f=e.dataTransfer.files[0];if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=ev=>loadBgSrc(ev.target.result);r.readAsDataURL(f)}
+function urlBg(url){if(!url)return;loadBgSrc(url)}
+function loadBgSrc(src){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{bgImg=img;bgCropped=null};img.src=src}
+
+// ===== CROP =====
+function startCrop(){
+  if(!bgImg){toast('⚠️ Charge une image de fond d\'abord','info');return}
+  cropMode=true;cropRect=null;
+  cv.classList.add('crop-mode');
+  document.getElementById('crop-bar').style.display='flex';
+  document.getElementById('btn-crop-ok').style.display='inline-block';
+  document.getElementById('btn-crop-cancel').style.display='inline-block';
+  toast('✂️ Clique-glisse sur la bannière pour recadrer','info');
+  cv.addEventListener('mousedown',cropMouseDown);
+  cv.addEventListener('mousemove',cropMouseMove);
+  cv.addEventListener('mouseup',cropMouseUp);
+}
+
+function getCanvasPos(e){
+  const r=cv.getBoundingClientRect();
+  return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+}
+
+function cropMouseDown(e){cropping=true;cropStart=getCanvasPos(e);cropEnd={...cropStart};cropRect={x:cropStart.x,y:cropStart.y,w:0,h:0}}
+function cropMouseMove(e){if(!cropping)return;cropEnd=getCanvasPos(e);const x=Math.min(cropStart.x,cropEnd.x),y=Math.min(cropStart.y,cropEnd.y);cropRect={x,y,w:Math.abs(cropEnd.x-cropStart.x),h:Math.abs(cropEnd.y-cropStart.y)}}
+function cropMouseUp(e){cropping=false}
+
+function confirmCrop(){
+  if(!cropRect||cropRect.w<10||cropRect.h<10){toast('⚠️ Sélectionne une zone plus grande','err');return}
+  // Crop bgImg into bgCropped
+  const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
+  const tc=tmp.getContext('2d');
+  tc.drawImage(bgImg,cropRect.x*(bgImg.width/W),cropRect.y*(bgImg.height/H),cropRect.w*(bgImg.width/W),cropRect.h*(bgImg.height/H),0,0,W,H);
+  bgCropped=new Image();bgCropped.src=tmp.toDataURL();
+  cancelCrop();
+  toast('✅ Recadrage appliqué !','ok');
+}
+
+function cancelCrop(){
+  cropMode=false;cropRect=null;
+  cv.classList.remove('crop-mode');
+  document.getElementById('crop-bar').style.display='none';
+  cv.removeEventListener('mousedown',cropMouseDown);
+  cv.removeEventListener('mousemove',cropMouseMove);
+  cv.removeEventListener('mouseup',cropMouseUp);
+}
+
+// ===== AVATAR =====
+function loadAvatar(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    avatarData=ev.target.result;
+    document.getElementById('av-img').src=avatarData;
+    document.getElementById('av-img').style.display='block';
+    document.getElementById('mock-av-img').src=avatarData;
+    document.getElementById('mock-av-img').classList.add('show');
+  };
+  r.readAsDataURL(f);
+}
+
+async function applyAvatarOnly(){
+  if(!avatarData){toast('⚠️ Charge d\'abord un avatar','info');return}
+  await postToBot('/api/update-avatar',{avatar:avatarData},'Avatar','Avatar mis à jour sur Discord ! 🎉');
+}
+
+// ===== CHECK BOT STATUS =====
+async function checkBot(){
+  try{
+    const r=await fetch(`${API}/api/guild-data`);
+    const d=await r.json();
+    if(d.guildName){
+      botOnline=true;
+      document.getElementById('api-dot').className='s-dot online';
+      document.getElementById('api-msg').textContent=`Bot en ligne · ${d.guildName}`;
+    } else throw new Error();
+  }catch{
+    botOnline=false;
+    document.getElementById('api-dot').className='s-dot error';
+    document.getElementById('api-msg').textContent='Bot hors ligne — lance node index.js';
+  }
+}
+checkBot();setInterval(checkBot,8000);
+
+// ===== APPLY TO DISCORD =====
+async function applyToDiscord(){
+  if(!botOnline){toast('❌ Bot hors ligne — lance node index.js dans VS Code','err');return}
+  const btn=document.getElementById('btn-apply');
+  btn.disabled=true;btn.textContent='⏳ Application en cours...';
+
+  // Capture bannière statique en PNG base64
+  const bannerData=cv.toDataURL('image/png');
+
+  let ok=0,fail=[];
+
+  // Appliquer bannière
+  const br=await postToBot('/api/update-banner',{banner:bannerData},'Bannière',null,true);
+  if(br&&br.success)ok++;else fail.push('bannière');
+
+  // Appliquer avatar si chargé
+  if(avatarData){
+    const ar=await postToBot('/api/update-avatar',{avatar:avatarData},'Avatar',null,true);
+    if(ar&&ar.success)ok++;else fail.push('avatar');
+  }
+
+  btn.disabled=false;btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg> Appliquer sur Discord';
+
+  if(fail.length===0)toast(`✅ Appliqué sur Discord ! (${ok} éléments)`,'ok');
+  else if(ok>0)toast(`⚠️ Partiel : ${ok} ok, erreur sur ${fail.join(', ')}. Vérifie que le bot est dans 100+ serveurs pour la bannière.`,'info');
+  else toast(`❌ Erreur : ${fail.join(', ')}. Vérifie la console.`,'err');
+}
+
+async function postToBot(endpoint,body,label,successMsg=null,silent=false){
+  try{
+    const r=await fetch(`${API}${endpoint}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(successMsg&&d.success)toast(successMsg,'ok');
+    return d;
+  }catch(e){
+    if(!silent)toast(`❌ Erreur ${label} : bot hors ligne ?`,'err');
+    return null;
+  }
+}
+
+// ===== EXPORT PNG =====
+function exportPNG(){
+  // Render once without crop overlay
+  cancelCrop();
+  const link=document.createElement('a');
+  link.download='banniere-sunx.png';
+  link.href=cv.toDataURL('image/png');
+  link.click();
+  toast('✅ PNG téléchargé !','ok');
+}
+
+// ===== EXPORT GIF =====
+async function exportGIF(){
+  toast('⏳ Génération du GIF (quelques secondes)...','info');
+  const prog=document.getElementById('prog');
+  const fill=document.getElementById('prog-fill');
+  prog.classList.add('show');
+
+  // Simple GIF via canvas frames → data URLs → offer as download instructions
+  // Since gif.js CDN may be unreliable, we capture 30 frames as a ZIP alternative
+  // For simplicity: export a hi-quality PNG and inform user
+  const frames=[];
+  const savedFrame=frame;
+  for(let i=0;i<30;i++){
+    frame=savedFrame+(i/30)*Math.PI*2;
+    render();
+    frames.push(cv.toDataURL('image/png'));
+    fill.style.width=((i/30)*100)+'%';
+    await new Promise(r=>setTimeout(r,30));
+  }
+  frame=savedFrame;
+  fill.style.width='100%';
+  setTimeout(()=>{prog.classList.remove('show');fill.style.width='0'},1200);
+
+  // Export first frame as PNG (GIF.js requires a worker file on server)
+  const link=document.createElement('a');
+  link.download='banniere-frame1.png';
+  link.href=frames[0];link.click();
+  toast('ℹ️ GIF exporté comme PNG (héberge le fichier sur Imgur/Tenor pour GIF animé)','info');
+}
+
+// ===== TOAST =====
+function toast(msg,type='ok'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),4000)}
+</script>
+</body>
+</html>
